@@ -1,0 +1,6 @@
+// node serve.mjs [port]: local preview of site/, with range requests so films can be skipped through
+import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
+const R=path.join(path.dirname(fileURLToPath(import.meta.url)),'site'),M={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',webp:'image/webp',png:'image/png',jpg:'image/jpeg',mp4:'video/mp4',vtt:'text/vtt',wasm:'application/wasm',glb:'model/gltf-binary',ico:'image/x-icon'};
+http.createServer((q,s)=>{let p=path.normalize(path.join(R,decodeURIComponent(q.url.split('?')[0])));if(p.endsWith('/'))p+='index.html';if(!p.startsWith(R)||!fs.existsSync(p)||fs.statSync(p).isDirectory()){s.writeHead(404);return s.end()}
+const z=fs.statSync(p).size,h={'Content-Type':M[p.split('.').pop()]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':'no-cache'},r=/bytes=(\d+)-(\d*)/.exec(q.headers.range||'');
+if(r){const a=+r[1],b=r[2]?Math.min(+r[2],z-1):z-1;s.writeHead(206,{...h,'Content-Range':`bytes ${a}-${b}/${z}`,'Content-Length':b-a+1});fs.createReadStream(p,{start:a,end:b}).pipe(s)}else{s.writeHead(200,{...h,'Content-Length':z});fs.createReadStream(p).pipe(s)}}).listen(+process.argv[2]||5850,'127.0.0.1');

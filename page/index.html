@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" data-intro="done"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* the intro plays on a fresh visit and on a refresh; not on a link to a section, nor on the back button. It can never lock the page: after 16 s it lets go by itself */
+(function (d) { var n = performance.getEntriesByType("navigation")[0]; if (location.hash.length > 1 || n && n.type === "back_forward") return; d.dataset.intro = "wait"; setTimeout(function () { if (d.dataset.intro === "wait") d.dataset.intro = "done"; }, 16000); })(document.documentElement);</script>
+<title>Tanisq Pandey, 3D, motion and film</title>
+<meta name="description" content="3D animation, motion design and film by Tanisq Pandey. After Effects style motion graphics, made with Blender, three.js, Remotion and code."><meta name="theme-color" content="#fcfcfc">
+<meta property="og:type" content="website"><meta property="og:title" content="Tanisq Pandey, 3D, motion and film"><meta property="og:description" content="3D animation, motion design and film. Blender, three.js, Remotion and code."><meta property="og:image" content="https://tanisq-films.vercel.app/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-32x32.png" type="image/png">
+<link rel="preload" as="image" href="/img/wire.webp"><link rel="preload" as="image" href="/img/clay.webp"><link rel="preload" as="image" href="/img/final.webp"><link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwcGFWNOITd.woff2"><link rel="canonical" href="https://tanisq-films.vercel.app/"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/site.css">
+<script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script>
+</head><body>
+<div class="boot" aria-hidden="true"><b>00</b><i></i></div>
+<script>/* the counter runs from the first moment; the opening in site.js takes over from here */
+(function (d) { if (d.dataset.intro !== "wait") return; var x = document.querySelector(".boot"), b = x.firstChild, o = window.BOOT = { n: 0 }, t0; requestAnimationFrame(function f(t) { if (o.off || d.dataset.intro !== "wait") return; t0 = t0 || t; var e = (t - t0) / 1000; o.n = Math.max(o.n, e < 1.5 ? 78 * (1 - Math.pow(1 - e / 1.5, 2)) : 78 + 18 * (1 - Math.exp(-(e - 1.5) / 3))); b.textContent = ("0" + Math.floor(o.n)).slice(-2); x.style.setProperty("--n", o.n / 100); requestAnimationFrame(f); }); })(document.documentElement);</script>
+<header class="nav mono"><a class="tp" href="#top" aria-label="Tanisq Pandey, back to the top"><svg viewBox="15 80 470 340" aria-hidden="true"><path fill-rule="evenodd" d="M 39.38 88.64 L 45.83 88.17 L 395.32 88.18 L 406.8 89.25 L 415.41 91.23 L 425.46 94.97 L 433.35 98.87 L 439.81 103.01 L 448.42 109.89 L 455.35 116.88 L 461.72 124.77 L 466.75 132.67 L 470.74 140.56 L 474.69 150.61 L 477.37 160.66 L 478.94 169.27 L 479.91 180.75 L 478.34 199.41 L 473.42 220.94 L 470.09 229.55 L 463.68 241.75 L 457.14 251.08 L 448.38 261.01 L 439.1 268.81 L 430.48 274.72 L 417.57 281.29 L 406.8 285.26 L 392.45 288.52 L 380.25 289.79 L 317.82 289.84 L 305.62 290.55 L 284.8 289.84 L 256.1 290.63 L 251.12 291.85 L 247.98 294.32 L 245.61 297.72 L 191.18 396.76 L 187.99 401.78 L 184.29 405.91 L 179.31 409.23 L 172.14 410.98 L 148.46 411.82 L 119.75 411.8 L 115.45 411.24 L 112.08 409.31 L 109.47 405.36 L 108.88 401.06 L 110.33 396.04 L 157.58 307.05 L 221.68 183.62 L 230.02 167.11 L 230.74 162.95 L 228.68 160.62 L 224.52 159.95 L 91.05 159.94 L 81.72 160.51 L 64.49 160 L 39.38 160.65 L 29.33 159.26 L 25.79 157.32 L 23.3 154.86 L 21.24 151.33 L 20.37 147.74 L 24.92 108.99 L 26.48 100.37 L 28.8 95.39 L 32.96 91.26 L 39.38 88.64 Z M 395.32 217.23 L 400.7 211.61 L 404.79 205.15 L 407.16 197.97 L 408.21 190.8 L 407.05 182.18 L 405.14 176.44 L 401.55 170.7 L 396.04 165.18 L 388.86 161.18 L 378.81 159.33 L 326.43 159.24 L 320.75 160.28 L 318.04 162.84 L 288.74 218.78 L 287.53 222.29 L 288.62 224.24 L 293.42 225.22 L 371.64 225.22 L 384.56 223.04 L 391.01 220.3 L 395.32 217.23 Z"/></svg></a><nav><a href="#films">Films</a><a href="#reels">Reels</a><a href="#models">3D</a><a href="#tools">Tools</a><a href="#contact">Contact</a></nav></header>
+<main id="top">
+
+<section class="hero" data-bg="252,252,252" data-at="top">
+  <h1 class="mix"><span><span><em>T</em>anisq</span></span> <span><span>Pande<em>y</em></span></span></h1>
+  <div class="dev" id="dev">
+    <img class="is-wire" src="/img/wire.webp" alt="" draggable="false"><img class="is-clay" src="/img/clay.webp" alt="" draggable="false">
+    <div class="is-final"><img src="/img/final.webp" alt="A game controller, modelled in Blender, playing a cut of my films" draggable="false"><div class="clip" data-clip="mix"></div></div>
+    <i class="cut a"></i><i class="cut b"></i>
+    <div class="modes mono" role="group" aria-label="How the controller is drawn"><button data-m="wire">Wire</button><button data-m="clay">Clay</button><button data-m="final" aria-pressed="true">Final</button></div>
+  </div>
+  <p class="mono l">3D animation, motion and film. I model it, move it, cut it and score it.</p><p class="mono r">Blender, three.js, Remotion and code</p>
+</section>
+
+<div id="films"></div>
+
+<section class="raw" id="raw" data-bg="47,109,246">
+  <div class="raw__t"><h2 class="mix">Raw to <br>f<em>i</em>nal</h2><p class="say">The same 22 seconds, twice. Drag the line: my plain cut on one side, the finished reel on the other.</p><p class="mono">Blender, Python, FFmpeg</p><button class="btn" id="rawsnd" type="button" aria-pressed="false">Sound on</button></div>
+  <div class="raw__v" id="rawv" role="slider" tabindex="0" aria-label="Compare the plain cut with the finished reel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><img src="/loops/raw-final.jpg" alt=""><canvas width="540" height="960"></canvas><i></i></div>
+</section>
+
+<section class="reels" id="reels" data-bg="236,235,232"><h2 class="mix">R<em>e</em>els</h2><div class="reels__r"></div></section>
+
+<section class="models" id="models" data-bg="223,234,251">
+  <div class="models__h"><h2 class="mix">Turn <em>i</em>t</h2><p class="say">Real models from the films. Drag to spin, then strip them down to the wire.</p></div>
+  <div class="view" id="view" tabindex="0" role="img" aria-label="3D model viewer. Drag, or use the left and right arrow keys, to turn the model"></div>
+  <div class="models__c mono"><div class="modes" role="group" aria-label="How the model is drawn"><button data-m="wire">Wire</button><button data-m="clay">Clay</button><button data-m="final" aria-pressed="true">Final</button></div><div class="pick" role="group" aria-label="Choose a model"></div></div>
+  <div class="shelf" aria-label="Objects made in Blender for Clutch and the phone reel"><div class="shelf__in"></div></div>
+</section>
+
+<section class="tools" id="tools" data-bg="35,36,38">
+  <div class="tools__h"><h2 class="mix">H<em>o</em>w it’s made</h2><p class="say">Need After Effects style motion graphics? That’s what these are, built in code. Pick a tool to see what it made.</p></div>
+  <div class="graph" id="graph"><svg aria-hidden="true"></svg></div>
+</section>
+
+<section class="end" id="contact" data-bg="252,252,252">
+  <h2 class="mix">Let’s make <br>it m<em>o</em>ve</h2>
+  <div class="end__m" id="endmark" aria-hidden="true"></div>
+  <div class="end__l"><a class="go" href="mailto:tanisqpandey1@gmail.com">tanisqpandey1@gmail.com</a><a class="go" href="https://www.tanisqpandey.studio" target="_blank" rel="noopener">My product design work <i>↗</i></a></div>
+  <nav class="soc mono" aria-label="Profiles"><a href="https://www.linkedin.com/in/tanisq-pandey/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.behance.net/musictan" target="_blank" rel="noopener">Behance</a><a href="https://github.com/tanishqpandey1997-sketch" target="_blank" rel="noopener">GitHub</a></nav>
+  <footer class="mono"><span>© <b id="yr">2026</b> Tanisq Pandey</span><span>All rights reserved</span></footer>
+</section>
+</main>
+
+<nav class="tl" id="tl" aria-label="Timeline"><div class="tl__h mono"><b>00:00</b><span></span></div><div class="tl__t"></div><i></i></nav>
+<dialog class="film" aria-label="Film"><button class="film__x mono" type="button">Close</button><video controls playsinline preload="auto"></video><img alt=""></dialog>
+<script src="/site.js"></script><script type="module" src="/models.js"></script>
+</body></html>

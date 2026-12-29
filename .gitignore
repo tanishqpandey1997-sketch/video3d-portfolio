@@ -1,0 +1,5 @@
+.DS_Store
+.vercel
+site/films/
+source/*.log
+__pycache__/
