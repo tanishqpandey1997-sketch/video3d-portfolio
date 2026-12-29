@@ -53,7 +53,7 @@
     new IntersectionObserver((e) => { me.want = e.at(-1).isIntersecting; if (me.want) { ask(); next(); } set(); }, { threshold: .15 }).observe(host); me.early = !opt.stream; return me;
   }
   // once the opening is over, fetch the rest quietly, nearest first, so they are ready before anyone scrolls there
-  (function rest() { if (root.dataset.intro !== "done" || document.readyState !== "complete") return setTimeout(rest, 300); if (!navigator.connection?.saveData) vids.forEach((x) => x.early && x.ask()); })();
+  (function rest() { if (root.dataset.intro !== "done" || document.readyState !== "complete") return setTimeout(rest, 300); if (!navigator.connection?.saveData) { vids.forEach((x) => x.early && x.ask()); (function last() { if (waiting.size || running.size || filmOpen) return setTimeout(last, 400); vids.forEach((x) => x.ask()); })(); } })();
   const all = () => vids.forEach((x) => x.set()); document.addEventListener("visibilitychange", all);
   $$("[data-clip]").forEach((h) => clip(h, `/loops/${SMALL ? "s/" : ""}${h.dataset.clip}.mp4`, `/loops/${h.dataset.clip}.jpg`, null, { now: h.dataset.clip === "mix" }));
 
@@ -61,6 +61,7 @@
   (function () {
     const el = $("#rawv"), b = $("#rawsnd"); let x = .5, to = .5, touched = false, drag = false;
     const c = clip(el, "/loops/raw-final.mp4", null, (g, v) => { if (!touched) to = .5 + Math.sin(performance.now() / 1500) * .3; x += (to - x) * .16; el.style.setProperty("--x", x.toFixed(4)); const w = 540, cut = Math.round(w * x); if (cut > 0) g.drawImage(v, 0, 0, cut, 960, 0, 0, cut, 960); if (cut < w) g.drawImage(v, w + cut, 0, w - cut, 960, cut, 0, w - cut, 960); }, { stream: true });
+    const still = new Image(); still.onload = () => { const cv = $("canvas", el); if (!el.classList.contains("is-on")) { const g = cv.getContext("2d"); g.drawImage(still, 0, 0, 270, 960, 0, 0, 270, 960); g.drawImage(still, 810, 0, 270, 960, 270, 0, 270, 960); cv.style.opacity = 1; } }; still.src = "/loops/raw-final.jpg";
     const at = (e) => { const r = el.getBoundingClientRect(); touched = true; to = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); el.setAttribute("aria-valuenow", Math.round(to * 100)); };
     el.addEventListener("pointerdown", (e) => { drag = true; el.setPointerCapture(e.pointerId); at(e); }); el.addEventListener("pointermove", (e) => drag && at(e)); ["pointerup", "pointercancel"].forEach((k) => el.addEventListener(k, () => drag = false));
     el.addEventListener("keydown", (e) => { const d = { ArrowLeft: -.08, ArrowRight: .08 }[e.key]; if (d) { e.preventDefault(); touched = true; to = Math.max(0, Math.min(1, to + d)); el.setAttribute("aria-valuenow", Math.round(to * 100)); } });
