@@ -28,3 +28,5 @@ enc $F/phone.mp4 -i "$R/Reel - Phone jhooth bol raha hai.mp4" -vf scale=720:1280
 for r in elvis rockstars studio; do enc $F/$r.mp4 -i "$D/CypherConnect_Reel_$r.mp4" -vf scale=720:1280 -crf 27 -g 60 -c:a aac -b:a 128k; done
 enc $F/old-light.mp4 -i "old-light/Old light - film (small).mp4" -vf scale=1600:900 -crf 27 -g 60 -c:a aac -b:a 128k
 echo ALLDONE; df -h "$HOME" | tail -1; du -sh $O
+# lighter copies of the loops for phones
+mkdir -p $O/loops/s; for f in $O/loops/*.mp4; do n=$(basename $f); [ $n = raw-final.mp4 ] && continue; [ -s $O/loops/s/$n ] || ffmpeg -v error -y -i $f -an -vf "scale='if(gt(iw,ih),720,400)':-2" -c:v libx264 -preset slow -crf 30 -pix_fmt yuv420p -g 60 -movflags +faststart $O/loops/s/$n; done

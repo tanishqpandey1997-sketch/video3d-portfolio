@@ -21,15 +21,21 @@
   $(".shelf__in").innerHTML = props + props; $("#yr").textContent = new Date().getFullYear();
 
   /* clips: the still shows at once. The video is fetched whole when its place comes near, one at a time, asked for again if it goes quiet, and drawn on a canvas */
-  const waiting = []; let busy = false, filmOpen = false, line = null; // line: the clip download under way, dropped when a film opens so the film gets the whole connection
-  async function get(url) {
-    for (let go = 0; go < 5 && !filmOpen; go++) {
-      const stop = line = new AbortController(); let t; const alive = () => { clearTimeout(t); t = setTimeout(() => stop.abort(), 5000); };
-      try { alive(); const r = await fetch(url, { signal: stop.signal }); if (!r.ok) throw 0; const rd = r.body.getReader(), parts = []; for (;;) { const { done, value } = await rd.read(); if (done) break; alive(); parts.push(value); } clearTimeout(t); return URL.createObjectURL(new Blob(parts, { type: "video/mp4" })); }
-      catch (e) { clearTimeout(t); if (filmOpen) return; await new Promise((r) => setTimeout(r, 600 * (go + 1))); }
+  // downloads: whatever is on screen goes first, three at a time, and pushes out the ones that are not. A clip that fails goes back in the queue, so none can stay frozen. An open film stops them all and gets the whole connection
+  const SMALL = matchMedia("(max-width: 700px)").matches || navigator.connection?.saveData, waiting = new Set(), running = new Set(); let filmOpen = false;
+  async function get(c) {
+    const stop = c.stop = new AbortController(); let t; const alive = () => { clearTimeout(t); t = setTimeout(() => stop.abort(), 6000); };
+    try { alive(); const r = await fetch(c.url, { signal: stop.signal }); if (!r.ok) throw 0; const rd = r.body.getReader(), parts = []; for (;;) { const { done, value } = await rd.read(); if (done) break; alive(); parts.push(value); } return URL.createObjectURL(new Blob(parts, { type: "video/mp4" })); }
+    catch (e) { return null; } finally { clearTimeout(t); }
+  }
+  function next() {
+    if (filmOpen) return; const list = [...waiting].filter((c) => !(c.after > performance.now())).sort((a, b) => a.far() - b.far());
+    for (const c of list) {
+      if (running.size > 2) { if (!c.seen()) return; const out = [...running].filter((r) => !r.seen()).sort((a, b) => b.far() - a.far())[0]; if (!out) return; out.bumped = true; out.stop.abort(); running.delete(out); }
+      waiting.delete(c); running.add(c); c.bumped = false;
+      get(c).then((u) => { if (!c.bumped) running.delete(c); if (u) c.ready(u); else { if (!c.bumped && !filmOpen) c.after = performance.now() + 700; waiting.add(c); setTimeout(next, 750); } next(); });
     }
   }
-  async function next() { if (busy || filmOpen) return; const c = waiting.sort((a, b) => a.far() - b.far()).shift(); if (!c) return; busy = true; const u = await get(c.url); busy = false; if (u) c.ready(u); else if (filmOpen) waiting.push(c); next(); }
   function moving(v, draw) { let on = false; const loop = () => { if (!on) return; if (v.readyState > 1) draw(); requestAnimationFrame(loop); }; return { play() { const p = v.play(); if (p) p.catch(() => {}); if (!on) { on = true; loop(); } }, stop() { v.pause(); on = false; } }; }
   const vids = []; // so one tap can start everything on a phone that refuses to autoplay
   addEventListener("pointerdown", () => vids.forEach((x) => x.want && x.v.paused && x.v.play().catch(() => {})), { passive: true });
@@ -39,18 +45,22 @@
     v.muted = v.playsInline = v.loop = true; v.preload = "auto"; vids.push(me); let last = -1;
     const m = moving(v, () => { if (v.currentTime === last && !paint) return; last = v.currentTime; if (paint) paint(x, v, cv); else { if (cv.width !== v.videoWidth) { cv.width = v.videoWidth; cv.height = v.videoHeight; } x.drawImage(v, 0, 0); } host.classList.add("is-on"); });
     const set = () => me.want && !filmOpen && !document.hidden && v.src ? m.play() : m.stop(); me.set = set;
-    let asked = false; const o = { url, far: () => { const b = host.getBoundingClientRect(); return Math.abs(b.top + b.height / 2 - innerHeight / 2); }, ready(u) { v.src = u; set(); } };
-    const ask = () => { if (!asked) { asked = true; waiting.push(o); next(); } };
+    let asked = false; const o = { url, seen: () => me.want, far: () => { const b = host.getBoundingClientRect(); return Math.abs(b.top + b.height / 2 - innerHeight / 2) + Math.abs(b.left + b.width / 2 - innerWidth / 2) / 4; }, ready(u) { v.src = u; set(); } };
+    const ask = me.ask = () => { if (asked) return; asked = true; if (opt.stream) return flow(); waiting.add(o); next(); };
+    // a long clip plays while it downloads; if it sticks, it starts again where it was
+    const flow = () => { v.src = url; set(); let was = -1, stuck = 0; setInterval(() => { if (!me.want || filmOpen || document.hidden || v.readyState > 2) { stuck = 0; return; } const b = v.buffered, e = b.length ? b.end(b.length - 1) : 0; stuck = e === was ? stuck + 1 : 0; was = e; if (stuck > 6) { stuck = 0; const t = v.currentTime; v.load(); v.currentTime = t; set(); } }, 1000); };
     if (opt.now) ask(); else new IntersectionObserver((e) => e.at(-1).isIntersecting && ask(), { rootMargin: "130% 0%" }).observe(host);
-    new IntersectionObserver((e) => { me.want = e.at(-1).isIntersecting; set(); }, { threshold: .15 }).observe(host); return me;
+    new IntersectionObserver((e) => { me.want = e.at(-1).isIntersecting; if (me.want) { ask(); next(); } set(); }, { threshold: .15 }).observe(host); me.early = !opt.stream; return me;
   }
+  // once the opening is over, fetch the rest quietly, nearest first, so they are ready before anyone scrolls there
+  (function rest() { if (root.dataset.intro !== "done" || document.readyState !== "complete") return setTimeout(rest, 300); if (!navigator.connection?.saveData) vids.forEach((x) => x.early && x.ask()); })();
   const all = () => vids.forEach((x) => x.set()); document.addEventListener("visibilitychange", all);
-  $$("[data-clip]").forEach((h) => clip(h, `/loops/${h.dataset.clip}.mp4`, `/loops/${h.dataset.clip}.jpg`, null, { now: h.dataset.clip === "mix" }));
+  $$("[data-clip]").forEach((h) => clip(h, `/loops/${SMALL ? "s/" : ""}${h.dataset.clip}.mp4`, `/loops/${h.dataset.clip}.jpg`, null, { now: h.dataset.clip === "mix" }));
 
   /* raw to final: both takes sit side by side in one video, so they can never drift */
   (function () {
     const el = $("#rawv"), b = $("#rawsnd"); let x = .5, to = .5, touched = false, drag = false;
-    const c = clip(el, "/loops/raw-final.mp4", null, (g, v) => { if (!touched) to = .5 + Math.sin(performance.now() / 1500) * .3; x += (to - x) * .16; el.style.setProperty("--x", x.toFixed(4)); const w = 540, cut = Math.round(w * x); if (cut > 0) g.drawImage(v, 0, 0, cut, 960, 0, 0, cut, 960); if (cut < w) g.drawImage(v, w + cut, 0, w - cut, 960, cut, 0, w - cut, 960); });
+    const c = clip(el, "/loops/raw-final.mp4", null, (g, v) => { if (!touched) to = .5 + Math.sin(performance.now() / 1500) * .3; x += (to - x) * .16; el.style.setProperty("--x", x.toFixed(4)); const w = 540, cut = Math.round(w * x); if (cut > 0) g.drawImage(v, 0, 0, cut, 960, 0, 0, cut, 960); if (cut < w) g.drawImage(v, w + cut, 0, w - cut, 960, cut, 0, w - cut, 960); }, { stream: true });
     const at = (e) => { const r = el.getBoundingClientRect(); touched = true; to = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); el.setAttribute("aria-valuenow", Math.round(to * 100)); };
     el.addEventListener("pointerdown", (e) => { drag = true; el.setPointerCapture(e.pointerId); at(e); }); el.addEventListener("pointermove", (e) => drag && at(e)); ["pointerup", "pointercancel"].forEach((k) => el.addEventListener(k, () => drag = false));
     el.addEventListener("keydown", (e) => { const d = { ArrowLeft: -.08, ArrowRight: .08 }[e.key]; if (d) { e.preventDefault(); touched = true; to = Math.max(0, Math.min(1, to + d)); el.setAttribute("aria-valuenow", Math.round(to * 100)); } });
@@ -65,10 +75,10 @@
     dlg.classList.toggle("is-tall", tall); pic.src = `/loops/${id}.jpg`; pic.classList.remove("is-off"); vid.innerHTML = ""; vid.removeAttribute("src");
     const pick = src.find((s) => { const k = /-(av1|hevc)$/.exec(s); return !k || vid.canPlayType(T[k[1]]) === "probably"; }) || src.at(-1); vid.src = `/films/${pick}.mp4`;
     if (f && f.vtt) vid.innerHTML = `<track kind="captions" srclang="en" label="English" src="/films/${id}.vtt">`;
-    dlg.setAttribute("aria-label", f ? f.n : "Reel"); filmOpen = true; line?.abort(); all(); dlg.showModal(); vid.play().catch(() => {}); seenAt = performance.now(); seen = 0;
+    dlg.setAttribute("aria-label", f ? f.n : "Reel"); filmOpen = true; running.forEach((c) => c.stop.abort()); dlg.classList.add("is-wait"); all(); dlg.showModal(); vid.play().catch(() => {}); seenAt = performance.now(); seen = 0;
     clearInterval(watch); watch = setInterval(() => { const now = performance.now(), b = vid.buffered, end = b.length ? b.end(b.length - 1) : 0; if (end !== seen || vid.readyState > 2 || vid.paused && vid.currentTime > 0) { seen = end; seenAt = now; return; } if (now - seenAt > 7000) { const t = vid.currentTime; seenAt = now; vid.load(); vid.currentTime = t; vid.play().catch(() => {}); } }, 1000);
   }
-  vid.addEventListener("playing", () => pic.classList.add("is-off")); dlg.addEventListener("close", () => { clearInterval(watch); vid.pause(); vid.removeAttribute("src"); vid.innerHTML = ""; vid.load(); filmOpen = false; all(); next(); });
+  vid.addEventListener("playing", () => { pic.classList.add("is-off"); dlg.classList.remove("is-wait"); }); vid.addEventListener("waiting", () => dlg.classList.add("is-wait")); dlg.addEventListener("close", () => { clearInterval(watch); vid.pause(); vid.removeAttribute("src"); vid.innerHTML = ""; vid.load(); filmOpen = false; all(); next(); });
   $(".film__x").addEventListener("click", () => dlg.close()); dlg.addEventListener("click", (e) => e.target === dlg && dlg.close());
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-play]"); if (b) open(b.dataset.play); });
 
