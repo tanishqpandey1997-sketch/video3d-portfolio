@@ -4,7 +4,9 @@ const LIST = [["controller", "Controller"], ["rapper-on-phone", "Rapper"], ["pro
 const view = document.getElementById("view"), pick = document.querySelector(".pick"), modes = [...document.querySelectorAll(".models .modes button")];
 pick.innerHTML = LIST.map((m, i) => `<button type="button" data-i="${i}" aria-pressed="${!i}">${m[1]}</button>`).join("");
 
-near(view, start);
+// started when the section comes near, or once the page has been quiet for a while, so a jump from the menu finds the model ready
+let begun = false; const begin = () => { if (!begun) { begun = true; start(); } }; near(view, begin); if (location.hash === "#models") begin();
+(function quiet() { if (document.documentElement.dataset.intro !== "done" || document.readyState !== "complete") return setTimeout(quiet, 400); if (!navigator.connection?.saveData) setTimeout(begin, 2500); })();
 async function start() {
   let THREE, G, D, R;
   try { [THREE, G, D, R] = await Promise.all([import("three"), import("/three/GLTFLoader.js"), import("/three/DRACOLoader.js"), import("/three/RoomEnvironment.js")]); } catch (e) { return still(); }
