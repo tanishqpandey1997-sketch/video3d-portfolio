@@ -21,15 +21,15 @@
   $(".shelf__in").innerHTML = props + props; $("#yr").textContent = new Date().getFullYear();
 
   /* clips: the still shows at once. The video is fetched whole when its place comes near, one at a time, asked for again if it goes quiet, and drawn on a canvas */
-  const waiting = []; let busy = false, filmOpen = false;
+  const waiting = []; let busy = false, filmOpen = false, line = null; // line: the clip download under way, dropped when a film opens so the film gets the whole connection
   async function get(url) {
-    for (let go = 0; go < 5; go++) {
-      const stop = new AbortController(); let t; const alive = () => { clearTimeout(t); t = setTimeout(() => stop.abort(), 5000); };
+    for (let go = 0; go < 5 && !filmOpen; go++) {
+      const stop = line = new AbortController(); let t; const alive = () => { clearTimeout(t); t = setTimeout(() => stop.abort(), 5000); };
       try { alive(); const r = await fetch(url, { signal: stop.signal }); if (!r.ok) throw 0; const rd = r.body.getReader(), parts = []; for (;;) { const { done, value } = await rd.read(); if (done) break; alive(); parts.push(value); } clearTimeout(t); return URL.createObjectURL(new Blob(parts, { type: "video/mp4" })); }
-      catch (e) { clearTimeout(t); await new Promise((r) => setTimeout(r, 600 * (go + 1))); }
+      catch (e) { clearTimeout(t); if (filmOpen) return; await new Promise((r) => setTimeout(r, 600 * (go + 1))); }
     }
   }
-  async function next() { if (busy || filmOpen) return; const c = waiting.sort((a, b) => a.far() - b.far()).shift(); if (!c) return; busy = true; const u = await get(c.url); busy = false; if (u) c.ready(u); next(); }
+  async function next() { if (busy || filmOpen) return; const c = waiting.sort((a, b) => a.far() - b.far()).shift(); if (!c) return; busy = true; const u = await get(c.url); busy = false; if (u) c.ready(u); else if (filmOpen) waiting.push(c); next(); }
   function moving(v, draw) { let on = false; const loop = () => { if (!on) return; if (v.readyState > 1) draw(); requestAnimationFrame(loop); }; return { play() { const p = v.play(); if (p) p.catch(() => {}); if (!on) { on = true; loop(); } }, stop() { v.pause(); on = false; } }; }
   const vids = []; // so one tap can start everything on a phone that refuses to autoplay
   addEventListener("pointerdown", () => vids.forEach((x) => x.want && x.v.paused && x.v.play().catch(() => {})), { passive: true });
@@ -65,7 +65,7 @@
     dlg.classList.toggle("is-tall", tall); pic.src = `/loops/${id}.jpg`; pic.classList.remove("is-off"); vid.innerHTML = ""; vid.removeAttribute("src");
     const pick = src.find((s) => { const k = /-(av1|hevc)$/.exec(s); return !k || vid.canPlayType(T[k[1]]) === "probably"; }) || src.at(-1); vid.src = `/films/${pick}.mp4`;
     if (f && f.vtt) vid.innerHTML = `<track kind="captions" srclang="en" label="English" src="/films/${id}.vtt">`;
-    dlg.setAttribute("aria-label", f ? f.n : "Reel"); filmOpen = true; all(); dlg.showModal(); vid.play().catch(() => {}); seenAt = performance.now(); seen = 0;
+    dlg.setAttribute("aria-label", f ? f.n : "Reel"); filmOpen = true; line?.abort(); all(); dlg.showModal(); vid.play().catch(() => {}); seenAt = performance.now(); seen = 0;
     clearInterval(watch); watch = setInterval(() => { const now = performance.now(), b = vid.buffered, end = b.length ? b.end(b.length - 1) : 0; if (end !== seen || vid.readyState > 2 || vid.paused && vid.currentTime > 0) { seen = end; seenAt = now; return; } if (now - seenAt > 7000) { const t = vid.currentTime; seenAt = now; vid.load(); vid.currentTime = t; vid.play().catch(() => {}); } }, 1000);
   }
   vid.addEventListener("playing", () => pic.classList.add("is-off")); dlg.addEventListener("close", () => { clearInterval(watch); vid.pause(); vid.removeAttribute("src"); vid.innerHTML = ""; vid.load(); filmOpen = false; all(); next(); });
