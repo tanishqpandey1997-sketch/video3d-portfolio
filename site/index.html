@@ -234,16 +234,16 @@ dialog.film { width: min(1240px, 94vw, 150svh); max-width: none; max-height: non
   })();
 
   /* the film player */
-  const dlg = $("dialog.film"), vid = $("video", dlg), pic = $("img", dlg); let watch, seen = 0, seenAt = 0;
+  const dlg = $("dialog.film"), vid = $("video", dlg), pic = $("img", dlg); let watch, slow, seen = 0, seenAt = 0;
   function open(id) {
     const f = FILMS.find((q) => q.id === id), tall = !f, src = f ? f.src : [id], T = { "av1": 'video/mp4; codecs="av01.0.08M.08"', "hevc": 'video/mp4; codecs="hvc1.1.6.L120.90"' };
     dlg.classList.toggle("is-tall", tall); pic.src = `/loops/${id}.jpg`; pic.classList.remove("is-off"); vid.innerHTML = ""; vid.removeAttribute("src");
-    const pick = src.find((s) => { const k = /-(av1|hevc)$/.exec(s); return !k || vid.canPlayType(T[k[1]]) === "probably"; }) || src.at(-1); vid.src = SMALL || speed && speed < 7000 ? `/films/s/${id}.mp4` : `/films/${pick}.mp4`; // speed is in kbit/s, measured on the previews
+    const pick = src.find((s) => { const k = /-(av1|hevc)$/.exec(s); return !k || vid.canPlayType(T[k[1]]) === "probably"; }) || src.at(-1); vid.src = SMALL || speed < 15000 ? `/films/s/${id}.mp4` : `/films/${pick}.mp4`; // speed is in kbit/s, measured on the previews
     if (f && f.vtt) vid.innerHTML = `<track kind="captions" srclang="en" label="English" src="/films/${id}.vtt">`;
     dlg.setAttribute("aria-label", f ? f.n : "Reel"); filmOpen = true; running.forEach((c) => c.stop.abort()); vids.forEach((x) => x.rest && x.rest()); dlg.classList.add("is-wait"); all(); dlg.showModal(); vid.play().catch(() => {}); seenAt = performance.now(); seen = 0;
-    clearInterval(watch); watch = setInterval(() => { const now = performance.now(), b = vid.buffered, end = b.length ? b.end(b.length - 1) : 0; if (end !== seen || vid.readyState > 2 || vid.paused && vid.currentTime > 0) { seen = end; seenAt = now; return; } if (now - seenAt > 7000) { const t = vid.currentTime; seenAt = now; vid.load(); vid.currentTime = t; vid.play().catch(() => {}); } }, 1000);
+    clearTimeout(slow); slow = setTimeout(() => { if (dlg.open && vid.currentTime < .1 && vid.readyState < 3 && !vid.src.includes("/films/s/")) { vid.src = `/films/s/${id}.mp4`; vid.play().catch(() => {}); } }, 3000); clearInterval(watch); watch = setInterval(() => { const now = performance.now(), b = vid.buffered, end = b.length ? b.end(b.length - 1) : 0; if (end !== seen || vid.readyState > 2 || vid.paused && vid.currentTime > 0) { seen = end; seenAt = now; return; } if (now - seenAt > 7000) { const t = vid.currentTime; seenAt = now; vid.load(); vid.currentTime = t; vid.play().catch(() => {}); } }, 1000);
   }
-  vid.addEventListener("playing", () => { pic.classList.add("is-off"); dlg.classList.remove("is-wait"); }); vid.addEventListener("waiting", () => dlg.classList.add("is-wait")); dlg.addEventListener("close", () => { clearInterval(watch); vid.pause(); vid.removeAttribute("src"); vid.innerHTML = ""; vid.load(); filmOpen = false; calm = performance.now() + 900; setTimeout(() => { if (filmOpen) return; vids.forEach((x) => x.back && x.back()); next(); }, 950); all(); });
+  vid.addEventListener("playing", () => { pic.classList.add("is-off"); dlg.classList.remove("is-wait"); }); vid.addEventListener("waiting", () => dlg.classList.add("is-wait")); dlg.addEventListener("close", () => { clearInterval(watch); clearTimeout(slow); vid.pause(); vid.removeAttribute("src"); vid.innerHTML = ""; vid.load(); filmOpen = false; calm = performance.now() + 900; setTimeout(() => { if (filmOpen) return; vids.forEach((x) => x.back && x.back()); next(); }, 950); all(); });
   $(".film__x").addEventListener("click", () => dlg.close()); dlg.addEventListener("click", (e) => e.target === dlg && dlg.close());
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-play]"); if (b) open(b.dataset.play); });
 
