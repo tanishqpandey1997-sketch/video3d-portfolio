@@ -22,14 +22,14 @@
 
   /* clips: the still shows at once. The video is fetched whole when its place comes near, one at a time, asked for again if it goes quiet, and drawn on a canvas */
   // downloads: whatever is on screen goes first, three at a time, and pushes out the ones that are not. A clip that fails goes back in the queue, so none can stay frozen. An open film stops them all and gets the whole connection
-  const SMALL = matchMedia("(max-width: 700px)").matches || navigator.connection?.saveData, waiting = new Set(), running = new Set(); let filmOpen = false;
+  const SMALL = matchMedia("(max-width: 700px)").matches || navigator.connection?.saveData, waiting = new Set(), running = new Set(); let filmOpen = false, hungry = () => false; // hungry: the streaming clip is on screen and still waiting for data
   async function get(c) {
     const stop = c.stop = new AbortController(); let t; const alive = () => { clearTimeout(t); t = setTimeout(() => stop.abort(), 6000); };
     try { alive(); const r = await fetch(c.url, { signal: stop.signal }); if (!r.ok) throw 0; const rd = r.body.getReader(), parts = []; for (;;) { const { done, value } = await rd.read(); if (done) break; alive(); parts.push(value); } return URL.createObjectURL(new Blob(parts, { type: "video/mp4" })); }
     catch (e) { return null; } finally { clearTimeout(t); }
   }
   function next() {
-    if (filmOpen) return; const list = [...waiting].filter((c) => !(c.after > performance.now())).sort((a, b) => a.far() - b.far());
+    if (filmOpen) return; const list = [...waiting].filter((c) => !(c.after > performance.now()) && (c.seen() || !hungry())).sort((a, b) => a.far() - b.far());
     for (const c of list) {
       if (running.size > 2) { if (!c.seen()) return; const out = [...running].filter((r) => !r.seen()).sort((a, b) => b.far() - a.far())[0]; if (!out) return; out.bumped = true; out.stop.abort(); running.delete(out); }
       waiting.delete(c); running.add(c); c.bumped = false;
@@ -48,9 +48,9 @@
     let asked = false; const o = { url, seen: () => me.want, far: () => { const b = host.getBoundingClientRect(); return Math.abs(b.top + b.height / 2 - innerHeight / 2) + Math.abs(b.left + b.width / 2 - innerWidth / 2) / 4; }, ready(u) { v.src = u; set(); } };
     const ask = me.ask = () => { if (asked) return; asked = true; if (opt.stream) return flow(); waiting.add(o); next(); };
     // a long clip plays while it downloads; if it sticks, it starts again where it was
-    const flow = () => { v.src = url; set(); let was = -1, stuck = 0; setInterval(() => { if (!me.want || filmOpen || document.hidden || v.readyState > 2) { stuck = 0; return; } const b = v.buffered, e = b.length ? b.end(b.length - 1) : 0; stuck = e === was ? stuck + 1 : 0; was = e; if (stuck > 6) { stuck = 0; const t = v.currentTime; v.load(); v.currentTime = t; set(); } }, 1000); };
+    const flow = () => { hungry = () => me.want && v.readyState < 3; v.addEventListener("canplay", () => next()); v.src = url; set(); let was = -1, stuck = 0; setInterval(() => { if (!me.want || filmOpen || document.hidden || v.readyState > 2) { stuck = 0; return; } const b = v.buffered, e = b.length ? b.end(b.length - 1) : 0; stuck = e === was ? stuck + 1 : 0; was = e; if (stuck > 6) { stuck = 0; const t = v.currentTime; v.load(); v.currentTime = t; set(); } }, 1000); };
     if (opt.now) ask(); else new IntersectionObserver((e) => e.at(-1).isIntersecting && ask(), { rootMargin: "130% 0%" }).observe(host);
-    new IntersectionObserver((e) => { me.want = e.at(-1).isIntersecting; if (me.want) { ask(); next(); } set(); }, { threshold: .15 }).observe(host); me.early = !opt.stream; return me;
+    new IntersectionObserver((e) => { me.want = e.at(-1).isIntersecting; if (me.want) { ask(); if (opt.stream && hungry()) running.forEach((c) => c.seen() || c.stop.abort()); next(); } set(); }, { threshold: .15 }).observe(host); me.early = !opt.stream; return me;
   }
   // once the opening is over, fetch the rest quietly, nearest first, so they are ready before anyone scrolls there
   (function rest() { if (root.dataset.intro !== "done" || document.readyState !== "complete") return setTimeout(rest, 300); if (!navigator.connection?.saveData) { vids.forEach((x) => x.early && x.ask()); (function last() { if (waiting.size || running.size || filmOpen) return setTimeout(last, 400); vids.forEach((x) => x.ask()); })(); } })();
