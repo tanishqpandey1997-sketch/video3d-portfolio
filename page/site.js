@@ -13,7 +13,9 @@
     { id: "wapas", t: "Wapa<em>s</em>", n: "Wapas", s: 31, bg: "233,233,231", say: "Medicine boxes that find their own way back before they expire.", by: "three.js, Python", src: ["wapas"], vtt: 1 },
     { id: "documentary", t: "The c<em>y</em>pher", n: "Documentary", s: 172, bg: "24,24,26", wide: 1, say: "A short documentary on why CypherConnect exists. Interviews, cut and titled in code.", by: "Remotion, FFmpeg", src: ["documentary-av1", "documentary-hevc"] }
   ];
-  const REELS = [["phone", "Phone jhooth bol raha hai", 23], ["elvis", "Indian hip hop hasn’t met its first Elvis", 36], ["rockstars", "Rappers are the new rockstars", 32], ["studio", "₹13,000 an hour for a studio", 33]];
+  const REELS = [["cypher", "Spotify hai na, toh CypherConnect kyun?", 36], ["apna", "AI artists ko replace karega?", 36], ["hiphop", "Hip hop kaise bana?", 31], ["phone", "Phone jhooth bol raha hai", 23]];
+  // the photo licences ask for these names
+  const CREDIT = { apna: "J. Cole photo: The Come Up Show, CC BY 2.0, cut out and made black and white", hiphop: "Kendrick Lamar photo: Kenny Sun, CC BY 2.0, cut out and made black and white. DJ Kool Herc photo: Bigtimepeace. 1963 film: US National Archives. Dancer: Mixkit" };
 
   $("#films").innerHTML = FILMS.map((f) => `<section class="f${f.wide ? " is-wide" : ""}" id="${f.id}" data-bg="${f.bg}"><button class="f__p" type="button" data-play="${f.id}" aria-label="Play ${f.n}, ${mmss(f.s)}"><span class="clip" data-clip="${f.id}"></span><span class="go-play mono">${mmss(f.s)}</span></button><div class="f__t"><h2 class="mix">${f.t}</h2><p class="say">${f.say}</p><p class="mono">${f.by}</p></div></section>`).join("");
   $(".reels__r").innerHTML = REELS.map((r) => `<button class="rl" type="button" data-play="${r[0]}" aria-label="Play reel: ${r[1]}, ${mmss(r[2])}"><span class="clip" data-clip="${r[0]}"></span><span class="go-play mono">${mmss(r[2])}</span></button>`).join("");
@@ -77,7 +79,7 @@
     dlg.classList.toggle("is-tall", tall); pic.src = `/loops/${id}.jpg`; pic.classList.remove("is-off"); vid.innerHTML = ""; vid.removeAttribute("src");
     const pick = src.find((s) => { const k = /-(av1|hevc)$/.exec(s); return !k || vid.canPlayType(T[k[1]]) === "probably"; }) || src.at(-1); vid.src = SMALL || speed < 15000 ? `/films/s/${id}.mp4` : `/films/${pick}.mp4`; // speed is in kbit/s, measured on the previews
     if (f && f.vtt) vid.innerHTML = `<track kind="captions" srclang="en" label="English" src="/films/${id}.vtt">`;
-    dlg.setAttribute("aria-label", f ? f.n : "Reel"); filmOpen = true; running.forEach((c) => c.stop.abort()); vids.forEach((x) => x.rest && x.rest()); dlg.classList.add("is-wait"); all(); dlg.showModal(); vid.play().catch(() => {}); seenAt = performance.now(); seen = 0;
+    dlg.setAttribute("aria-label", f ? f.n : REELS.find((r) => r[0] === id)[1]); $(".film__c").textContent = CREDIT[id] || ""; filmOpen = true; running.forEach((c) => c.stop.abort()); vids.forEach((x) => x.rest && x.rest()); dlg.classList.add("is-wait"); all(); dlg.showModal(); vid.play().catch(() => {}); seenAt = performance.now(); seen = 0;
     clearTimeout(slow); slow = setTimeout(() => { if (dlg.open && vid.currentTime < .1 && vid.readyState < 3 && !vid.src.includes("/films/s/")) { vid.src = `/films/s/${id}.mp4`; vid.play().catch(() => {}); } }, 3000); clearInterval(watch); watch = setInterval(() => { const now = performance.now(), b = vid.buffered, end = b.length ? b.end(b.length - 1) : 0; if (end !== seen || vid.readyState > 2 || vid.paused && vid.currentTime > 0) { seen = end; seenAt = now; return; } if (now - seenAt > 7000) { const t = vid.currentTime; seenAt = now; vid.load(); vid.currentTime = t; vid.play().catch(() => {}); } }, 1000);
   }
   vid.addEventListener("playing", () => { pic.classList.add("is-off"); dlg.classList.remove("is-wait"); }); vid.addEventListener("waiting", () => dlg.classList.add("is-wait")); dlg.addEventListener("close", () => { clearInterval(watch); clearTimeout(slow); vid.pause(); vid.removeAttribute("src"); vid.innerHTML = ""; vid.load(); filmOpen = false; calm = performance.now() + 900; setTimeout(() => { if (filmOpen) return; vids.forEach((x) => x.back && x.back()); next(); }, 950); all(); });
@@ -117,7 +119,7 @@
 
   /* page colour and timeline both follow the middle of the screen */
   const secs = $$("[data-bg]"), names = { top: "Opening", raw: "Raw to final", reels: "Reels", models: "3D models", tools: "Tools", contact: "Contact" };
-  const cut = secs.map((el) => { const f = FILMS.find((q) => q.id === el.id), id = el.id || "top"; return { el, id, n: f ? f.n : names[id], s: f ? f.s : id === "raw" ? 22 : id === "reels" ? REELS.reduce((a, r) => a + r[2], 0) : 0, img: f ? id : { raw: "raw-final", reels: "elvis", top: "mix" }[id] }; });
+  const cut = secs.map((el) => { const f = FILMS.find((q) => q.id === el.id), id = el.id || "top"; return { el, id, n: f ? f.n : names[id], s: f ? f.s : id === "raw" ? 22 : id === "reels" ? REELS.reduce((a, r) => a + r[2], 0) : 0, img: f ? id : { raw: "raw-final", reels: "cypher", top: "mix" }[id] }; });
   const track = $(".tl__t"), head = $(".tl > i"), code = $(".tl__h b"), name = $(".tl__h span");
   track.innerHTML = cut.map((c) => `<a href="#${c.id}" class="${c.img ? "" : "is-flat"}" style="flex-grow:${c.s || 22};${c.img ? `background-image:url(/loops/${c.img}.jpg)` : ""}" aria-label="Go to ${c.n}" title="${c.n}"></a>`).join("");
   const bl = $$("a", track), nav = $(".nav"); let now = -1, tick = 0, lastY = 0, B = [];
@@ -141,8 +143,8 @@
   /* tool graph, laid out like a node editor */
   (function () {
     const g = $("#graph"), svg = $("svg", g), every = ["one-circle", "hold-up", "old-light", "unshell", "slipkey", "likeness", "wapas", "phone", "documentary", "reels"];
-    const TOOLS = [["Blender", "Models, light, renders", ["one-circle", "hold-up", "unshell", "slipkey", "phone"]], ["three.js", "3D scenes in code", ["one-circle", "old-light", "unshell", "likeness", "wapas"]], ["GLSL shaders", "Fire, stars, galaxies", ["old-light"]], ["Remotion", "Edits, titles, captions", ["documentary", "reels"]], ["Python", "Music and sound effects", ["one-circle", "hold-up", "old-light", "unshell", "slipkey", "likeness", "wapas", "phone"]], ["Kokoro", "The narrator’s voice", ["one-circle", "hold-up", "unshell", "slipkey", "likeness", "wapas"]], ["FFmpeg", "Joins it all, exports it", every]];
-    const label = { phone: "Phone jhooth", reels: "Rap reels" }, img = { reels: "elvis" }, nodes = {}, links = [];
+    const TOOLS = [["Blender", "Models, light, renders", ["one-circle", "hold-up", "unshell", "slipkey", "phone", "reels"]], ["three.js", "3D scenes in code", ["one-circle", "old-light", "unshell", "likeness", "wapas", "reels"]], ["GLSL shaders", "Fire, stars, galaxies", ["old-light"]], ["Remotion", "Edits, titles, captions", ["documentary"]], ["Python", "Music and sound effects", ["one-circle", "hold-up", "old-light", "unshell", "slipkey", "likeness", "wapas", "phone", "reels"]], ["Kokoro", "The narrator’s voice", ["one-circle", "hold-up", "unshell", "slipkey", "likeness", "wapas"]], ["FFmpeg", "Joins it all, exports it", every]];
+    const label = { phone: "Phone jhooth", reels: "Hip hop reels" }, img = { reels: "cypher" }, nodes = {}, links = [];
     const add = (id, cls, html, x, y) => { const b = document.createElement("button"); b.type = "button"; b.className = "node " + cls; b.innerHTML = html; g.append(b); nodes[id] = { b, x, y, id }; };
     TOOLS.forEach((t, i) => add("t" + i, "is-tool", `<b>${t[0]}</b><span>${t[1]}</span>`, i % 2 ? .07 : 0, (i + .1) / TOOLS.length));
     every.forEach((f, i) => add(f, "is-film", `<img src="/loops/${img[f] || f}.jpg" alt="" loading="lazy" draggable="false"><b>${label[f] || FILMS.find((q) => q.id === f).n}</b>`, i % 2 ? .93 : 1, (i + .1) / every.length));

@@ -2,7 +2,7 @@
 
 3D animation, motion and film by Tanisq Pandey. Live at https://tanisq-films.vercel.app
 
-The page opens inside the screen of a game controller modelled in Blender, then pulls back while it turns from wireframe to clay to the final render. Below that: eight films, a raw to final slider, reels, seven 3D models you can spin, and a node graph of which tool made what.
+The page opens inside the screen of a game controller modelled in Blender, then pulls back while it turns from wireframe to clay to the final render. Below that: eight films, a raw to final slider, four reels, seven 3D models you can spin, and a node graph of which tool made what.
 
 ## Run it
 
