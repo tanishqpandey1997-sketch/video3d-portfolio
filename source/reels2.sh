@@ -4,8 +4,8 @@ cd "$(dirname "$0")/../site"; I="../../instagram"; C="scale=in_range=pc:out_rang
 case $1 in
  cypher) f="$I/6 Reel - CypherConnect/Reel - CypherConnect (with Headlines).mp4"; p="21.4,2.6 10,2.2 26.6,2.4";;
  apna) f="$I/7 Reel - Apna sound/Reel - Apna sound (with Headlines).mp4"; p="0.8,2.4 21.2,2.2 31.6,2.4";;
- hiphop) f="$I/8 Reel - Hip hop kaise bana/Reel v8 - FINAL with song.mp4"; p="0.9,2.2 9.8,4.2";;
- dhol) f="$I/9 Reel - Dhol baje/Reel - with All the Stars.mp4"; p="0.6,2.6 13.4,2 27,2.4";;
+ hiphop) f="$I/8 Reel - Hip hop kaise bana/Reel v9 - FINAL with song.mp4"; p="0.9,2.2 9.6,3.8";;
+ dhol) f="$I/9 Reel - Dhol baje/Reel v3 - real dhol intro, with All the Stars.mp4"; p="0.4,3.4 11.6,1.8 27.4,2.2";;
  slipcam) f="$I/10 Reel - Slipkey/Reel.mp4"; p="0,3.9 23.2,2.3 28,2";;
  phone) f="$I/3 Reel - Your phone is lying/Reel - Phone jhooth bol raha hai (with logo).mp4"; p="0.4,7.4";;
 esac
