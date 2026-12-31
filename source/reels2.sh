@@ -4,7 +4,10 @@ cd "$(dirname "$0")/../site"; I="../../instagram"; C="scale=in_range=pc:out_rang
 case $1 in
  cypher) f="$I/6 Reel - CypherConnect/Reel - CypherConnect (with Headlines).mp4"; p="21.4,2.6 10,2.2 26.6,2.4";;
  apna) f="$I/7 Reel - Apna sound/Reel - Apna sound (with Headlines).mp4"; p="0.8,2.4 21.2,2.2 31.6,2.4";;
- hiphop) f="$I/8 Reel - Hip hop kaise bana/Reel v3 - SZA verse, louder music.mp4"; p="0.9,2.2 12.4,4.2";;
+ hiphop) f="$I/8 Reel - Hip hop kaise bana/Reel v8 - FINAL with song.mp4"; p="0.9,2.2 9.8,4.2";;
+ dhol) f="$I/9 Reel - Dhol baje/Reel - with All the Stars.mp4"; p="0.6,2.6 13.4,2 27,2.4";;
+ slipcam) f="$I/10 Reel - Slipkey/Reel.mp4"; p="0,3.9 23.2,2.3 28,2";;
+ phone) f="$I/3 Reel - Your phone is lying/Reel - Phone jhooth bol raha hai (with logo).mp4"; p="0.4,7.4";;
 esac
 [ -s films/$1.mp4 ] || nice ffmpeg -v error -y -i "$f" -vf "$C:w=720:h=1280" $E -crf 25 -c:a aac -b:a 128k films/$1.mp4
 [ -s films/s/$1.mp4 ] || nice ffmpeg -v error -y -i films/$1.mp4 -vf scale=540:960 $E -crf 27 -maxrate 1300k -bufsize 2600k -c:a aac -b:a 96k films/s/$1.mp4
